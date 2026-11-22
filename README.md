@@ -45,3 +45,10 @@ A frozen array of the supported BOM definitions, ordered longest-first. This ord
 The UTF-32LE BOM (`FF FE 00 00`) starts with the UTF-16LE BOM (`FF FE`). A naive detector that scans shortest-first will label a UTF-32LE file as UTF-16LE and leave two zero bytes in the content. This library checks UTF-32 before UTF-16 for exactly that reason, and there is a test pinning the behaviour.
 
 A related case: a file whose content genuinely begins with `FF FE` but is not UTF-16LE is indistinguishable from a BOM at the byte level. The library reports it as UTF-16LE. If your format can legitimately start with those bytes, call `detectBom` and inspect the result rather than calling `stripBom` blindly.
+
+## Design notes
+
+The window stores values eagerly rather than keeping running aggregates. Running
+sums drift with floating point over long streams, and recomputing from a small
+buffer is cheap enough that the drift is not worth the speed.
+
